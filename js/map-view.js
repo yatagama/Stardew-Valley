@@ -34,7 +34,6 @@ root.innerHTML =
     '<div class="zoombar"><button id="zin" aria-label="Приблизить" title="Приблизить">+</button><button id="zout" aria-label="Отдалить" title="Отдалить">−</button><button id="zfit" aria-label="Показать всю карту" title="Показать всю карту">⤢</button><button id="zfull" aria-label="Открыть карту во весь экран" title="Во весь экран">⛶</button></div>' +
     '<div class="mappop" id="mappop" hidden></div>' +
   '</div></div>' +
-  '<p class="maplegend">Маркеры: дом жителя — портрет, магазин — золотой кружок, локация — зелёный, рыбалка — синий, собирательство — салатовый.</p>' +
  '</div>';
 
 var stage = $('#mapstage'), layer = $('#maplayer'), img = $('#mapimg');
@@ -87,7 +86,11 @@ function mkEl(m){
   el.style.left = m.x + 'px';
   el.style.top = m.y + 'px';
   el.title = (m.t === 'npc' && VIL[m.id]) ? VIL[m.id].name : m.n;
-  el.addEventListener('click', function(e){ e.stopPropagation(); showPop(m, el); });
+  el.addEventListener('click', function(e){
+    e.stopPropagation();
+    if(clickSup) return;   /* это было перетаскивание карты, а не клик */
+    showPop(m, el);
+  });
   return el;
 }
 
@@ -104,17 +107,21 @@ function loadMap(kind){
     layer.appendChild(el);
     markers.push({ el: el, m: m, bub: el.firstChild, w: 0, h: 0, _ox: 0, _oy: 0 });
   });
+  lastScale = -1;   /* новая карта — разводку пересчитать обязательно */
   fit();
   hidePop();
 }
 
 /* --- pan & zoom --- */
+var lastScale = -1;
 function apply(){
   layer.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + scale + ')';
   /* маркеры держим почти константного размера на экране: при приближении
      они «разъезжаются» по карте, а не растут и не налезают друг на друга */
   layer.style.setProperty('--mkz', Math.max(0.34, Math.min(1.18, 1 / scale)).toFixed(3));
-  declutter();
+  /* разводка пересчитывается только при изменении масштаба:
+     панорамирование и клики маркеры с места не сдвигают */
+  if(Math.abs(scale - lastScale) > 1e-4){ declutter(); lastScale = scale; }
 }
 
 /* --- разводка маркеров, чтобы они не накладывались --- */
@@ -167,7 +174,10 @@ function declutter(){
           var dir = ring ? SPIR[k] : [0, 0];
           var dx = dir[0] * STEP * ring, dy = dir[1] * STEP * ring;
           var cand = mkRect(o, dx, dy);
-          var ok = cand.y1 > 4 && cand.x1 > 4;
+          /* границы — в координатах карты (без tx/ty): раскладка не зависит
+             от того, куда сдвинута карта, и не «плавает» при перетаскивании */
+          var mpx = o.m.x + dx / scale, mpy = o.m.y + dy / scale;
+          var ok = mpx > 10 && mpy > 16 && mpx < NAT[cur][0] - 10 && mpy < NAT[cur][1] - 16;
           for(var j = 0; ok && j < placed.length; j++){
             if(rectsOverlap(cand, placed[j])) ok = false;
           }
@@ -205,6 +215,12 @@ function zoomAt(cx, cy, f){
 $('#zin').addEventListener('click', function(){ var r = stage.getBoundingClientRect(); zoomAt(r.width/2, r.height/2, 1.3); });
 $('#zout').addEventListener('click', function(){ var r = stage.getBoundingClientRect(); zoomAt(r.width/2, r.height/2, 1/1.3); });
 $('#zfit').addEventListener('click', fit);
+/* зум колесом мыши — фокус в позиции курсора */
+stage.addEventListener('wheel', function(e){
+  e.preventDefault();
+  var r = stage.getBoundingClientRect();
+  zoomAt(e.clientX - r.left, e.clientY - r.top, e.deltaY < 0 ? 1.18 : 1 / 1.18);
+}, {passive: false});
 
 /* --- fullscreen --- */
 function isFs(){
@@ -247,6 +263,7 @@ addEventListener('keydown', function(e){
 });
 
 var drag = null;
+var clickSup = false;   /* подавить клик по маркеру сразу после перетаскивания карты */
 stage.addEventListener('pointerdown', function(e){
   if(e.button !== 0) return;
   /* кнопки зума/фуллскрина и попап должны работать обычным кликом */
@@ -266,7 +283,11 @@ stage.addEventListener('pointermove', function(e){
   apply();
 });
 stage.addEventListener('pointerup', function(e){
-  if(drag && drag.moved){ try{ stage.releasePointerCapture(drag.id); }catch(err){} }
+  if(drag && drag.moved){
+    try{ stage.releasePointerCapture(drag.id); }catch(err){}
+    clickSup = true;
+    setTimeout(function(){ clickSup = false; }, 80);
+  }
   drag = null; stage.classList.remove('dragging');
 });
 stage.addEventListener('pointercancel', function(){ drag = null; stage.classList.remove('dragging'); });
@@ -275,7 +296,7 @@ stage.addEventListener('click', function(){ hidePop(); });
 /* --- popup --- */
 function hidePop(){
   pop.hidden = true;
-  if(selMk){ selMk.el.classList.remove('sel'); selMk = null; declutter(); }
+  if(selMk){ selMk.el.classList.remove('sel'); selMk.el.style.zIndex = 10; selMk = null; }
 }
 function seasonName(i){ return ['весне','лету','осени','зиме'][i]; }
 function seasonFull(i){ return ['Весна','Лето','Осень','Зима'][i]; }
@@ -286,8 +307,8 @@ function showPop(m, el){
   markers.forEach(function(o){ if(o.el === el) rec = o; });
   if(selMk && selMk !== rec) selMk.el.classList.remove('sel');
   selMk = rec;
-  if(rec) rec.el.classList.add('sel');
-  declutter();                     /* выбранный маркер — на своё место, остальные разъезжаются */
+  if(rec){ rec.el.classList.add('sel'); rec.el.style.zIndex = 60; }
+  /* разводку не пересчитываем: открытие попапа не должно сдвигать маркеры */
   var h = '';
   var close = '<button class="x" type="button" aria-label="Закрыть">×</button>';
   if(m.t === 'npc'){

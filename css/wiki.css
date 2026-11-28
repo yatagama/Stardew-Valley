@@ -81,7 +81,6 @@
 .zoombar button:active { transform:translateY(2px); box-shadow:0 1px 0 var(--wood-dk); }
 .zoombar button.on { background:var(--leaf); color:#fff; border-color:var(--leaf-dk); }
 .mapframe.fs-fake .zoombar { position:fixed; right:12px; bottom:12px; }
-.maplegend { margin:.7rem 0 0; font-size:.9rem; color:var(--ink-2); }
 
 /* Попап карты */
 .mappop { position:absolute; z-index:20; width:min(340px, 92vw); max-height:calc(100% - 20px);
@@ -140,6 +139,15 @@
 /* один выбранный сезон — карточка по центру, ячейки не «плющит» */
 .calwrap.one { grid-template-columns:minmax(0,1fr); }
 .calwrap.one .calseason { max-width:780px; margin:0 auto; width:100%; }
+/* фильтры сезонов календаря — цвета как у чипов «Рыбалки» */
+#t-calendar .chip.s0 { background:var(--spl); color:#3a1f0b; border-color:#d76a92; }
+#t-calendar .chip.s1 { background:var(--sul); color:#3a1f0b; border-color:#c8922a; }
+#t-calendar .chip.s2 { background:var(--aul); color:#3a1f0b; border-color:#b56a3c; }
+#t-calendar .chip.s3 { background:var(--wil); color:#3a1f0b; border-color:#4f83b3; }
+#t-calendar .chip[aria-pressed="true"] { background:var(--leaf); color:#fff; border-color:var(--leaf-dk); }
+
+/* Заголовки разделов — шрифтом Stardew */
+h1 { font-family:var(--px); font-weight:600; }
 .calseason { min-width:0; background:var(--paper); border:3px solid var(--wood-dk);
   border-radius:12px; padding:.6rem; }
 .calseason h4 { font-family:var(--px); margin:.1rem 0 .45rem; color:var(--head);

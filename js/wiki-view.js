@@ -135,7 +135,8 @@ function renderCalendar(){
   h += '<div class="chips" id="cal-seas">';
   ['Все'].concat(SEASONS).forEach(function(s, i){
     var si = i - 1;
-    h += '<button type="button" class="chip" data-si="' + si + '" aria-pressed="' + (calSeas === si) + '">' + s + '</button>';
+    /* цвет фона сезона — как у чипов сезонов на вкладке «Рыба» */
+    h += '<button type="button" class="chip' + (si >= 0 ? ' s' + si : '') + '" data-si="' + si + '" aria-pressed="' + (calSeas === si) + '">' + s + '</button>';
   });
   h += '</div><div class="calwrap' + (calSeas === -1 ? '' : ' one') + '">';
   SEASONS.forEach(function(s, si){
