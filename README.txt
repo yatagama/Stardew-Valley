@@ -43,37 +43,7 @@
      трекер сбора — отмечайте собранное, прогресс сохраняется в браузере
      (localStorage) и считается по сезонам.
 
-5. Логотип сайта: img/favicon.svg — иконка во вкладке браузера
-   (favicon), img/favicon-16/32/48.png, img/apple-touch-icon.png
-   (иконка на экране «Домой» в iOS), img/icon-512.png (превью в соцсетях,
-   og:image). Логотип также показан в шапке сайта.
-
 Данные раздела «Вики» взяты с официальной вики Stardew Valley
 (stardewvalleywiki.com) и её русской версии (ru.stardewvalleywiki.com):
 дни рождения, любимые подарки, часы работы магазинов, календарь
 фестивалей, характеристики культур и списки собирательства.
-
-КАК ЗАЛИТЬ НА ХОСТИНГ
----------------------
-Сайт полностью статический — не нужен ни PHP, ни база данных.
-
-1. Распакуйте архив — получится папка со следующими файлами:
-   index.html
-   css/wiki.css
-   js/extra-data.js, js/wiki-data.js, js/map-view.js, js/wiki-view.js
-   img/valley.png, img/island.png
-   img/favicon.svg, img/favicon-16.png, img/favicon-32.png,
-   img/favicon-48.png, img/apple-touch-icon.png, img/icon-512.png
-   img/portraits/*.png (34 портрета)
-   img/fest/*.svg (12 пиктограмм фестивалей для календаря)
-2. Загрузите СОДЕРЖИМОЕ папки (все файлы и подпапки) в корневую
-   папку вашего сайта:
-   - обычный хостинг (cPanel/FTP): в папку public_html или www;
-   - Netlify: перетащите папку в https://app.netlify.com/drop;
-   - GitHub Pages: содержимое — в корень репозитория (ветка main
-     или ветка gh-pages);
-   - Vercel: «Deploy» → перетащить папку.
-3. Откройте адрес сайта — должна открыться интерактивная карта.
-
-ВАЖНО: файлы js/, css/ и img/ должны лежать рядом с index.html,
-сохранив структуру папок (пути в коде относительные).
