@@ -14,7 +14,7 @@ var SEASONS = ['Весна','Лето','Осень','Зима'];
 root.innerHTML =
  '<div class="wrap">' +
   '<header><h1>Интерактивная вики</h1>' +
-  '<p>Справочники из вики Stardew Valley: жители города с любимыми подарками и советами на день рождения, календарь дней рождения и фестивалей, таблицы культур и собирательства, узелки Зала общины с трекером и рецепты готовки. Всё можно фильтровать, искать и отмечать.</p></header>' +
+  '<p>Справочники из вики Stardew Valley: жители города с любимыми подарками и советами на день рождения, календарь дней рождения и фестивалей, таблицы культур и собирательства, узелки Зала общины с трекером и рецепты готовки.</p></header>' +
   '<div class="wtabs" role="tablist" aria-label="Разделы вики">' +
    '<button data-tab="villagers" aria-pressed="true">Жители</button>' +
    '<button data-tab="calendar" aria-pressed="false">Календарь</button>' +
@@ -60,8 +60,7 @@ function renderVillagers(){
   var p = panels.villagers;
   p.innerHTML = '<div class="wbar">' +
     '<input type="text" id="vq" placeholder="Найти жителя…" value="' + vq + '">' +
-    '<div class="chips" id="vseas"></div>' +
-    '<span class="hint">Нажмите на карточку, чтобы увидеть подробности, любимые подарки и что подарить на день рождения.</span></div>' +
+    '<div class="chips" id="vseas"></div></div>' +
     '<div class="vgrid" id="vgrid"></div>' +
     '<div id="vdetail"></div>';
   var chips = p.querySelector('#vseas');
@@ -163,8 +162,7 @@ function renderCalendar(){
   });
   var total = bdCount + festCount;
 
-  var h = '<p class="hint" style="margin-bottom:.6rem">Календарь как в игре: дни рождения розовым с портретами, фестивали золотым с картинками. Наведите курсор на отмеченный день — появится краткая подсказка, нажмите — подробности: у именинника любимые подарки и куда идти за подарком-рецептом, у фестиваля место и описание. Календарём можно пользоваться с клавиатуры (Tab + Enter).</p>';
-  h += '<div class="legend">' +
+  var h = '<div class="legend">' +
     '<span><i class="lb"></i> день рождения</span>' +
     '<span><i class="lf"></i> фестиваль</span>' +
     '<span class="dim">Всего отмечено событий: <b>' + total + '</b> · дней рождения: ' + bdCount + ' · фестивальных: ' + festCount + '</span></div>';
@@ -267,7 +265,7 @@ function renderCrops(){
   p.innerHTML = '<div class="wbar">' +
     '<input type="text" id="cq" placeholder="Найти культуру…" value="' + cq + '">' +
     '<div class="chips" id="cseas"></div>' +
-    '<span class="hint">Цены без учёта качества и профессий. Нажмите на заголовок столбца для сортировки. «Особые» — культуры без привязки к сезону: теплица, Имбирный остров, горшок для грядок.</span></div>' +
+    '<span class="hint">Цены без учёта качества и профессий. «Особые» — культуры без привязки к сезону: теплица, Имбирный остров, горшок для грядок.</span></div>' +
     '<div class="tcard"><table id="ctable"><thead><tr>' +
     '<th data-k="n">Культура</th><th>Сезон</th><th>Семена</th><th data-k="days" class="num">Рост, дн.</th><th data-k="reg" class="num">Повтор, дн.</th><th data-k="sell" class="num">Цена, g</th><th data-k="gpd" class="num">g/день</th>' +
     '</tr></thead><tbody></tbody></table></div>';
@@ -396,8 +394,7 @@ function renderForage(){
     var cnt = p.querySelector('#fcount');
     if(bar){ bar.style.width = pct + '%'; bar.textContent = pct + '%'; }
     if(cnt) cnt.textContent = 'Отмечено собранным: ' + got + ' из ' + names.length + ' видов' +
-      (fse === -1 ? ' (все сезоны)' : ' — ' + SEASONS[fse].toLowerCase()) +
-      '. Отметки сохраняются в браузере.';
+      (fse === -1 ? ' (все сезоны)' : ' — ' + SEASONS[fse].toLowerCase());
   }
   updProgress();
 
@@ -487,7 +484,7 @@ function bid(r, b, i){ return r + '-' + b + '-' + i; }
 function renderBundles(){
   var p = panels.bundles;
   var D = (window.WIKI2 || {}).bundles;
-  if(!D){ p.innerHTML = '<p class="hint">Данные узелков не загрузились — проверьте js/wiki-more-data.js.</p>'; return; }
+  if(!D){ p.innerHTML = '<p class="hint">Данные узелков не загрузились — обновите страницу.</p>'; return; }
   var total = 0, got = 0;
   D.forEach(function(room, ri){
     room.bundles.forEach(function(b, bi){
@@ -495,7 +492,7 @@ function renderBundles(){
       (b.items || []).forEach(function(it, ii){ total++; if(bSeen.has(bid(ri, bi, ii))) got++; });
     });
   });
-  var h = '<p class="hint" style="margin-bottom:.6rem">Узелки Зала общины: что положить в каждый узелок и где это взять. Нажмите на предмет, чтобы отметить собранным — отметки сохраняются в браузере. Все узелки комнаты дают её награду; узелки Сейфа — просто деньги, остальное вы найдёте в других разделах сайта.</p>';
+  var h = '<p class="hint" style="margin-bottom:.6rem">Что положить в каждый узелок Зала общины и где это взять. Все узелки комнаты дают её награду; узелки Сейфа — просто деньги, остальное вы найдёте в других разделах сайта.</p>';
   h += '<div class="fstat"><div class="fprogwrap"><div class="fprog" id="bprog"></div></div>' +
     '<span id="bcount"></span></div>';
   h += '<div class="brooms">';
@@ -543,7 +540,7 @@ function renderBundles(){
     var bar = p.querySelector('#bprog'), cnt = p.querySelector('#bcount');
     if(bar){ bar.style.width = pct + '%'; bar.textContent = pct + '%'; }
     if(cnt) cnt.textContent = 'Отмечено: ' + got + ' из ' + total + ' предметов' +
-      (pct === 100 ? ' — Зал общины восстановлен!' : '') + '. Отметки сохраняются в браузере.';
+      (pct === 100 ? ' — Зал общины восстановлен!' : '');
   }
   updStat();
   p.querySelectorAll('.bitem').forEach(function(el){
@@ -590,11 +587,11 @@ var DISH_FANS = (function(){
 function renderRecipes(){
   var p = panels.recipes;
   var D = (window.WIKI2 || {}).recipes;
-  if(!D){ p.innerHTML = '<p class="hint">Данные рецептов не загрузились — проверьте js/wiki-more-data.js.</p>'; return; }
+  if(!D){ p.innerHTML = '<p class="hint">Данные рецептов не загрузились — обновите страницу.</p>'; return; }
   var h = '<div class="wbar">' +
     '<input type="text" id="rq" placeholder="Найти блюдо или ингредиент…" value="' + rq + '">' +
     '<div class="chips" id="rcats"></div>' +
-    '<span class="hint">Нажмите на блюдо — подробности и кто его любит; на ингредиент — поиск блюд с ним; галочка — рецепт уже изучен (сохраняется). Бонус длится указанное время; цены — без качества и «Приправы Ки».</span></div>' +
+    '<span class="hint">Бонус длится указанное время; цены — без качества и «Приправы Ки».</span></div>' +
     '<div class="fstat"><div class="fprogwrap"><div class="fprog" id="rprog"></div></div>' +
     '<span id="rlearncount"></span></div>' +
     '<div class="tcard"><table id="rtable"><thead><tr>' +
