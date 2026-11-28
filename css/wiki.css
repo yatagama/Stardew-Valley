@@ -1,0 +1,259 @@
+/* Стили новых разделов: Карта и Вики (в стиле «Гида Stardew Valley») */
+
+/* Цвет заголовков: тёмно-коричневый на светлой теме, светлый — на тёмной */
+:root{ --head:#5b3312; }
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){ --head:#f3e2b8; } }
+:root[data-theme="dark"]{ --head:#f3e2b8; }
+
+/* ===== Общие блоки ===== */
+.v-map, .v-wiki { color: var(--ink); }
+.v-map.off, .v-wiki.off { display: none; }
+
+.board-wrap { position: relative; }
+
+/* ===== Вид «Карта» ===== */
+#v-map .map-tools { display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; margin:.6rem 0 .9rem; }
+.mtabs { display:flex; gap:.4rem; }
+.mtabs button { font-family:var(--px); font-size:1rem; font-weight:600; color:#f6e3bb;
+  background:var(--wood-lt); border:3px solid var(--wood-dk); border-radius:10px;
+  padding:.35rem .9rem; cursor:pointer; box-shadow:0 3px 0 var(--wood-dk); }
+.mtabs button[aria-pressed="true"] { background:var(--paper); color:var(--ink); }
+.mtabs button:hover { background:#b07644; }
+.mtabs button[aria-pressed="true"]:hover { background:var(--paper-2); }
+
+.chips { display:flex; flex-wrap:wrap; gap:.4rem; }
+.chip { font-family:var(--ui); font-size:.92rem; font-weight:600; border-radius:999px;
+  border:2px solid var(--wood-dk); background:var(--paper); color:var(--ink-2);
+  padding:.22rem .7rem; cursor:pointer; user-select:none; }
+.chip[aria-pressed="true"] { background:var(--leaf); color:#fff; }
+.chip:hover { filter:brightness(1.05); }
+.map-search { margin-left:auto; }
+.map-search input { font-family:var(--ui); font-size:.95rem; border:3px solid var(--wood-dk);
+  border-radius:10px; padding:.35rem .7rem; background:#fff; min-width:190px; color:#3a2410; }
+.map-search input::placeholder { color:#8a6b45; opacity:1; }
+
+.mapframe { position:relative; overflow:hidden; border-radius:12px;
+  border:4px solid var(--wood-dk); background:#241509; box-shadow:0 4px 14px rgba(0,0,0,.25);
+  touch-action:none; aspect-ratio: 1232 / 752; width:100%; }
+.mapframe:fullscreen { width:100vw; height:100vh; max-width:none; aspect-ratio:auto;
+  border:0; border-radius:0; box-shadow:none; }
+.mapframe:-webkit-full-screen { width:100%; height:100%; max-width:none; aspect-ratio:auto;
+  border:0; border-radius:0; box-shadow:none; }
+.mapframe.fs-fake { position:fixed; inset:0; z-index:1000; width:100vw; height:100vh;
+  max-width:none; aspect-ratio:auto; border:0; border-radius:0; box-shadow:none; }
+.mapframe canvas { display:block; width:100%; image-rendering:pixelated; }
+.mapstage { position:absolute; inset:0; cursor:grab; user-select:none; -webkit-user-select:none; }
+.mapstage.dragging { cursor:grabbing; }
+.maplayer { position:absolute; left:0; top:0; transform-origin:0 0; will-change:transform; }
+.mapimg { display:block; width:1232px; height:752px; image-rendering:pixelated;
+  transform-origin:0 0; }
+
+/* Маркеры: размер на экране почти константный (--mkz ставит map-view.js),
+   --ox/--oy — разводка, чтобы маркеры не накладывались друг на друга */
+.mk { position:absolute; transform:translate(calc(-50% + var(--ox,0px)), calc(-100% + var(--oy,0px)));
+  cursor:pointer; transition:transform .25s ease; }
+.mk .bub { display:flex; flex-direction:column; align-items:center;
+  transform:scale(var(--mkz,1)); transform-origin:50% 100%; transition:transform .25s ease; }
+.mk img, .mk .dot { display:block; border-radius:50%; border:2.5px solid #2c1a0c;
+  box-shadow:0 2px 0 rgba(0,0,0,.45); background:#f6e3bb; }
+.mk img { width:34px; height:34px; }
+.mk .dot { width:26px; height:26px; color:#fff; font-family:var(--px); font-weight:700;
+  font-size:.95rem; display:flex; align-items:center; justify-content:center; }
+.mk .dot.shop { background:var(--sun); }
+.mk .dot.loc { background:var(--leaf); }
+.mk .dot.fish { background:#3f7fbf; }
+.mk .dot.forage { background:#6d9b3f; }
+.mk .lbl { margin-top:3px; font-family:var(--px); font-size:.78rem; line-height:1.1;
+  color:#fff; text-shadow:1px 1px 0 #1e1006, -1px 1px 0 #1e1006, 1px -1px 0 #1e1006, -1px -1px 0 #1e1006;
+  white-space:nowrap; }
+.mk:hover .bub, .mk.sel .bub { filter:drop-shadow(0 0 4px rgba(255,215,120,.9)); }
+.mk.hidden { display:none; }
+.maplayer.nolabels .mk .lbl { display:none; }        /* далеко от зума — только маркеры */
+.maplayer.nolabels .mk.sel .lbl { display:block; }   /* кроме выбранного */
+.mk.nolbl .lbl { display:none; }                     /* нет места для подписи */
+.mk.sel { z-index:60 !important; }
+
+.zoombar { position:absolute; right:10px; bottom:10px; display:flex; gap:6px; z-index:6; }
+.zoombar button { width:42px; height:42px; font-family:var(--px); font-size:1.15rem; cursor:pointer;
+  background:var(--paper); border:3px solid var(--wood-dk); border-radius:9px; color:var(--head);
+  box-shadow:0 3px 0 var(--wood-dk); line-height:1; }
+.zoombar button:hover { background:var(--paper-2); }
+.zoombar button:active { transform:translateY(2px); box-shadow:0 1px 0 var(--wood-dk); }
+.zoombar button.on { background:var(--leaf); color:#fff; border-color:var(--leaf-dk); }
+.mapframe.fs-fake .zoombar { position:fixed; right:12px; bottom:12px; }
+.maplegend { margin:.7rem 0 0; font-size:.9rem; color:var(--ink-2); }
+
+/* Попап карты */
+.mappop { position:absolute; z-index:20; width:min(340px, 92vw); max-height:calc(100% - 20px);
+  overflow-y:auto; overscroll-behavior:contain; background:var(--paper);
+  border:4px solid var(--wood-dk); border-radius:12px; box-shadow:0 6px 18px rgba(0,0,0,.35);
+  padding:.8rem .9rem; color:var(--ink); }
+.mappop h3 { margin:0 0 .3rem; font-family:var(--px); font-size:1.15rem; color:var(--head); }
+.mappop .sub { font-size:.85rem; color:var(--ink-2); margin-bottom:.45rem; }
+.mappop .row { font-size:.92rem; margin:.18rem 0; }
+.mappop .gifts { display:flex; flex-wrap:wrap; gap:.3rem; margin:.35rem 0; }
+.mappop .gift { background:var(--paper-2); border:2px solid #c8a25e; border-radius:8px;
+  padding:.1rem .45rem; font-size:.83rem; font-weight:600; }
+.mappop .pcard { display:flex; gap:.6rem; align-items:flex-start; }
+.mappop .pcard img { width:64px; height:64px; border:3px solid var(--wood-dk); border-radius:10px; }
+.mappop .x { position:absolute; top:6px; right:8px; width:26px; height:26px; cursor:pointer;
+  background:var(--wood-lt); color:#f6e3bb; border:2px solid var(--wood-dk); border-radius:8px;
+  font-family:var(--px); line-height:1; }
+.mappop .go { margin-top:.45rem; display:inline-block; font-family:var(--px); font-size:.9rem;
+  color:#f6e3bb; background:var(--wood-lt); border:3px solid var(--wood-dk); border-radius:9px;
+  padding:.25rem .7rem; cursor:pointer; box-shadow:0 2px 0 var(--wood-dk); text-decoration:none; }
+.mappop .go:hover { background:#b07644; }
+
+/* ===== Вид «Вики» ===== */
+.wtabs { display:flex; flex-wrap:wrap; gap:.4rem; margin:.2rem 0 .9rem; }
+.wtabs button { font-family:var(--px); font-size:1.02rem; font-weight:600; color:#f6e3bb;
+  background:var(--wood-lt); border:3px solid var(--wood-dk); border-radius:10px;
+  padding:.35rem 1rem; cursor:pointer; box-shadow:0 3px 0 var(--wood-dk); }
+.wtabs button[aria-pressed="true"] { background:var(--paper); color:var(--ink); }
+.wtabs button:hover { background:#b07644; }
+
+.wpanel { background:rgba(255,255,255,.35); border:3px solid var(--wood-dk); border-radius:14px;
+  padding:1rem; }
+
+/* Жители */
+.vgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:.7rem; }
+.vcard { background:var(--paper); border:3px solid var(--wood-dk); border-radius:12px;
+  padding:.5rem .3rem .4rem; text-align:center; cursor:pointer; }
+.vcard:hover { background:var(--paper-2); }
+.vcard img { width:56px; height:56px; border-radius:10px; border:2.5px solid var(--wood-dk); }
+.vcard .nm { font-family:var(--px); font-size:.9rem; margin-top:.25rem; color:var(--ink); }
+.vcard .bd { font-size:.72rem; color:var(--ink-2); }
+.vcard.mar::after { content:""; }
+
+.vdetail { margin-top:1rem; background:var(--paper); border:4px solid var(--wood-dk);
+  border-radius:14px; padding:1rem; display:flex; gap:1rem; flex-wrap:wrap; }
+.vdetail .foto img { width:96px; height:96px; border:3px solid var(--wood-dk); border-radius:12px; }
+.vdetail h3 { font-family:var(--px); font-size:1.3rem; margin:.1rem 0 .2rem; color:var(--head); }
+.vdetail .about { max-width:640px; font-size:.95rem; }
+.vdetail .meta { font-size:.92rem; margin:.15rem 0; }
+.vdetail .meta b { color:var(--ink-2); }
+
+/* Календарь */
+.calwrap { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1rem; align-items:start; }
+@media (max-width:1120px){ .calwrap { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:680px){ .calwrap { grid-template-columns:1fr; } }
+/* один выбранный сезон — карточка по центру, ячейки не «плющит» */
+.calwrap.one { grid-template-columns:minmax(0,1fr); }
+.calwrap.one .calseason { max-width:780px; margin:0 auto; width:100%; }
+.calseason { min-width:0; background:var(--paper); border:3px solid var(--wood-dk);
+  border-radius:12px; padding:.6rem; }
+.calseason h4 { font-family:var(--px); margin:.1rem 0 .45rem; color:var(--head);
+  font-size:1.15rem; text-align:center; }
+.calgrid { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
+.caldow { font-size:.72rem; font-weight:700; color:var(--head); text-align:center; padding-bottom:2px; }
+.calday { position:relative; min-height:66px; border-radius:8px; background:#fffdf4;
+  border:2px solid #d8bd8d; padding:3px 2px; display:flex; flex-direction:column; align-items:center;
+  gap:2px; text-align:center; cursor:default; overflow:hidden; color:#4a2c12; }
+.calday.f { background:#f3d382; border-color:#c8922a; }
+.calday.b { background:#f6bed1; border-color:#d76a92; }
+.calday.f.b { background:linear-gradient(135deg,#f3d382,#f6bed1); }
+.calday .dn { position:absolute; top:2px; left:4px; font-family:var(--px); font-size:.66rem;
+  line-height:1; color:#7a5630; }
+.calday img { width:30px; height:30px; display:block; margin:12px auto 0; border-radius:6px;
+  border:2px solid #2c1a0c; image-rendering:pixelated; flex:none; }
+.calday img.ficon { width:26px; height:26px; margin-top:13px; border:0; border-radius:0; }
+.calday .fn { font-size:.62rem; line-height:1.2; font-weight:700; color:#4a2c12; padding:0 1px;
+  overflow-wrap:break-word; hyphens:auto; }
+.calday[data-info] { cursor:pointer; }
+.calday[data-info]:hover { outline:2px solid var(--wood-lt); outline-offset:-2px; }
+.calday[data-info]:active { transform:scale(.96); }
+
+/* Таблицы */
+.tcard { background:var(--paper); border:3px solid var(--wood-dk); border-radius:12px; padding:.8rem; overflow:auto; }
+.tcard table { border-collapse:collapse; width:100%; font-size:.9rem; }
+.tcard th, .tcard td { border-bottom:1.5px solid #d8bd8d; padding:.35rem .5rem; text-align:left; white-space:nowrap; }
+.tcard th { font-family:var(--px); color:var(--head); font-size:.92rem; position:sticky; top:0; background:var(--paper); cursor:pointer; }
+.tcard tr:hover td { background:rgba(233,169,59,.12); }
+.tcard td.num, .tcard th.num { text-align:right; }
+.seasons { display:inline-flex; gap:3px; }
+.sdot { width:14px; height:14px; border-radius:4px; display:inline-block; border:1.5px solid #2c1a0c; }
+.sdot.s0 { background:#8fd06a; } .sdot.s1 { background:#e9c13b; } .sdot.s2 { background:#e2793f; } .sdot.s3 { background:#87b7d8; }
+
+.wbar { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; margin-bottom:.8rem; }
+.wbar input[type="text"] { font-family:var(--ui); font-size:.95rem; border:3px solid var(--wood-dk);
+  border-radius:10px; padding:.35rem .7rem; background:#fff; min-width:200px; color:#3a2410; }
+.wbar input[type="text"]::placeholder { color:#8a6b45; opacity:1; }
+.wbar .hint { font-size:.85rem; color:var(--ink-2); }
+
+/* Собирательство (старая раскладка по регионам заменена на карточки растений) */
+.fgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:.6rem; margin-top:.9rem; }
+.fcard { position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:.15rem;
+  text-align:left; font-family:var(--ui); cursor:pointer;
+  background:var(--paper); border:3px solid var(--wood-dk); border-radius:12px; padding:.55rem .6rem .55rem .6rem; }
+.fcard:hover { filter:brightness(1.04); box-shadow:0 0 0 2px rgba(233,169,59,.5); }
+.fcard.sel { border-color:var(--leaf-dk); box-shadow:0 0 0 2px var(--leaf); }
+.fcard.done { opacity:.62; }
+.fcard.done .fnm { text-decoration:line-through; }
+.fcard .fnm { font-weight:700; font-size:.95rem; color:var(--head); padding-right:1.6rem; }
+.fcard .fprice { font-family:var(--px); font-size:.9rem; color:#9a6a10; }
+.fcard .freg { font-size:.78rem; color:var(--ink-2); line-height:1.25; }
+.fcard .seasons { margin-top:.1rem; }
+.fchk { position:absolute; top:6px; right:6px; width:24px; height:24px; border-radius:8px;
+  display:flex; align-items:center; justify-content:center; font-weight:800; font-size:1rem;
+  background:var(--paper-2); border:2px solid var(--wood-dk); color:var(--leaf-dk); cursor:pointer; }
+.fcard.done .fchk { background:var(--leaf); border-color:var(--leaf-dk); color:#fff; }
+.freset { font-family:var(--ui); font-size:.85rem; font-weight:600; cursor:pointer;
+  background:var(--paper-2); color:var(--ink-2); border:2px solid var(--wood-lt); border-radius:9px; padding:.25rem .6rem; }
+.freset:hover { color:var(--ink); border-color:var(--wood-dk); }
+.fstat { display:flex; align-items:center; gap:.6rem; margin:.2rem 0 .5rem; font-size:.85rem; color:var(--ink-2); flex-wrap:wrap; }
+.fprogwrap { flex:1 1 160px; max-width:340px; height:14px; background:var(--paper-2);
+  border:2px solid var(--wood-dk); border-radius:999px; overflow:hidden; }
+.fprog { height:100%; width:0; background:var(--leaf); color:#fff; font-size:.68rem; font-weight:700;
+  display:flex; align-items:center; justify-content:flex-end; padding-right:4px; transition:width .3s ease; }
+.ftips { background:var(--paper-2); border:2px dashed var(--wood-lt); border-radius:12px;
+  padding:.5rem .8rem; font-size:.85rem; margin:.2rem 0 .6rem; max-width:760px; }
+.ftips b { font-family:var(--px); color:var(--head); }
+.ftips ul { margin:.25rem 0 0 1.1rem; padding:0; }
+.ftips li { margin:.15rem 0; }
+.fdetail { margin-top:.2rem; }
+.fdetail h3 { display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; }
+.fdone { font-size:.8rem; font-weight:700; color:#fff; background:var(--leaf); border-radius:999px; padding:.1rem .55rem; }
+.fdim { color:var(--ink-2); font-weight:400; }
+.fbtns { display:flex; gap:.5rem; flex-wrap:wrap; margin-top:.55rem; }
+.fbtn { font-family:var(--ui); font-size:.9rem; font-weight:700; cursor:pointer;
+  background:var(--leaf); color:#fff; border:3px solid var(--leaf-dk); border-radius:10px; padding:.35rem .7rem;
+  box-shadow:0 2px 0 var(--leaf-dk); }
+.fbtn:hover { filter:brightness(1.06); }
+.fbtn:active { transform:translateY(2px); box-shadow:none; }
+
+/* Подарки на день рождения (вкладка «Жители» и попап карты) */
+.bdblock { margin-top:.5rem; background:rgba(233,169,59,.14); border:2px solid #c8a25e;
+  border-radius:12px; padding:.5rem .7rem; }
+.bdblock .meta { margin:.1rem 0; }
+.bdblock > b { font-family:var(--px); color:var(--head); font-size:1.02rem; }
+.bdnote { display:block; font-size:.85rem; color:var(--ink-2); margin:.2rem 0; max-width:640px; }
+.gifts.bdgifts { display:flex; flex-wrap:wrap; gap:.35rem; margin:.45rem 0; }
+.gift.bday { display:flex; flex-direction:column; align-items:flex-start; text-align:left;
+  background:var(--paper); border:2px solid var(--leaf-dk); border-radius:10px; padding:.3rem .55rem; }
+.gift.bday b { font-size:.88rem; color:var(--ink); line-height:1.2; }
+.gift.bday i { font-size:.76rem; font-style:normal; color:var(--ink-2); line-height:1.25; }
+.mappop .gift.bday { background:var(--paper-2); }
+
+/* Тёмная тема: контраст цветов для новых элементов
+   (в тёмном варианте --leaf светлый — под ним белым текстом не читается) */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  .fcard .fprice { color:var(--su); }
+  .fchk { color:var(--leaf); }
+  .fcard.done .fchk { background:var(--leaf-dk); }
+  .fbtn { background:var(--leaf-dk); border-color:#2e5322; box-shadow:0 2px 0 #2e5322; }
+  .fprog { background:var(--leaf-dk); }
+}}
+:root[data-theme="dark"]{
+  .fcard .fprice { color:var(--su); }
+  .fchk { color:var(--leaf); }
+  .fcard.done .fchk { background:var(--leaf-dk); }
+  .fbtn { background:var(--leaf-dk); border-color:#2e5322; box-shadow:0 2px 0 #2e5322; }
+  .fprog { background:var(--leaf-dk); }
+}
+
+@media (max-width:640px) {
+  .mk .lbl { display:none; }
+  .mk img { width:28px; height:28px; }
+  .map-search { margin-left:0; width:100%; }
+  .fgrid { grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); }
+}
