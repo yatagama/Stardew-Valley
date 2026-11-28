@@ -265,3 +265,84 @@ h1 { font-family:var(--px); font-weight:600; }
   .map-search { margin-left:0; width:100%; }
   .fgrid { grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); }
 }
+
+/* счётчики на чипах фильтров (календарь, культуры, собирательство) */
+.chip small { font-size:.72rem; opacity:.75; font-weight:700; }
+.calseason h4 small { font-size:.8rem; color:var(--ink-2); font-family:var(--ui); font-weight:700; }
+
+/* интерактивные дни календаря: клик/клавиатура, подъём при наведении */
+.calday.ev { transition:transform .12s ease, box-shadow .12s ease; }
+.calday.ev:hover, .calday.ev:focus-visible { transform:translateY(-2px);
+  box-shadow:0 4px 10px rgba(44,26,12,.35); z-index:1; }
+.calday.ev:focus-visible { outline:3px solid var(--leaf); outline-offset:1px; }
+
+/* легенда календаря */
+.legend { display:flex; flex-wrap:wrap; gap:1rem; align-items:center;
+  font-size:.85rem; color:var(--ink-2); margin:.15rem 0 .55rem; }
+.legend i { width:13px; height:13px; border-radius:4px; display:inline-block;
+  margin-right:.35rem; vertical-align:-2px; border:1.5px solid #2c1a0c; }
+.legend .lb { background:#f6bed1; border-color:#d76a92; }
+.legend .lf { background:#f3d382; border-color:#c8922a; }
+.legend .dim { margin-left:auto; }
+@media (max-width:640px){ .legend .dim { margin-left:0; flex-basis:100%; } }
+
+/* бейдж «Особые» в таблице культур */
+.spchip { display:inline-block; font-size:.72rem; font-weight:700; padding:.05rem .45rem;
+  border-radius:999px; background:var(--leaf); color:#fff; border:1.5px solid var(--leaf-dk);
+  white-space:nowrap; }
+
+/* узелки Зала общины — сетка с одинаковыми низами блоков в ряду */
+.brooms { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.9rem; margin-top:.7rem; align-items:stretch; }
+.broom { margin:0; min-width:0; background:var(--paper); border:3px solid var(--wood-dk); border-radius:12px; padding:.65rem .7rem; }
+.broom h4 { font-family:var(--px); margin:.1rem 0 .15rem; color:var(--head); font-size:1.08rem; }
+.broom.done { border-color:var(--leaf-dk); box-shadow:0 0 0 2px var(--leaf); }
+.bdone { color:var(--leaf-dk); font-size:.82rem; font-weight:700; font-family:var(--ui); }
+.breward { font-size:.78rem; color:var(--ink-2); margin:.1rem 0 .3rem; }
+.bbundle { background:var(--paper-2); border:2px solid #d8bd8d; border-radius:10px; padding:.4rem .5rem; margin:.45rem 0; }
+.bbundle.done { border-color:var(--leaf-dk); }
+.bname { font-family:var(--ui); font-weight:700; color:var(--head); margin:.1rem 0 .15rem; font-size:.95rem;
+  display:flex; justify-content:space-between; align-items:center; gap:.4rem; }
+.bright { display:flex; align-items:center; gap:.35rem; }
+.bmini { font-family:var(--ui); font-size:.72rem; font-weight:700; background:var(--leaf); color:#fff;
+  border:1.5px solid var(--leaf-dk); border-radius:999px; padding:.02rem .45rem; white-space:nowrap; }
+.bmini.zero { background:var(--paper-2); color:var(--ink-2); border-color:var(--wood-dk); }
+.bitem { display:flex; gap:.5rem; align-items:flex-start; padding:.18rem 0 .18rem .1rem; cursor:pointer; border-radius:6px; }
+.bitem:hover { background:rgba(233,169,59,.14); }
+.bitem .box { width:19px; height:19px; border:2px solid var(--wood-dk); border-radius:5px; background:#fff;
+  flex:none; margin-top:.1rem; text-align:center; line-height:1.05; font-weight:700; color:var(--leaf-dk); font-size:.9rem; }
+.bitem.on .box { background:var(--leaf); border-color:var(--leaf-dk); color:#fff; }
+.bitem.on .btxt b { text-decoration:line-through; opacity:.7; }
+.btxt { font-family:var(--ui); font-size:.9rem; color:var(--ink); }
+.btxt .hintt { display:block; font-size:.76rem; color:var(--ink-2); }
+.btxt .hintt b { font-weight:700; }
+/* рецепты — интерактивная таблица на базе .tcard */
+#rtable td { padding:.28rem .45rem; font-size:.86rem; }
+#rtable td .gift { font-size:.76rem; padding:.02rem .32rem; margin:0 .3rem .28rem 0; }
+#rtable td:first-child { white-space:nowrap; }
+/* состав: чипы переносятся на новые строки и не наезжают на соседний столбец */
+#rtable td:nth-child(3) { white-space:normal; min-width:210px; max-width:300px; }
+/* источник рецепта и бонус тоже переносят длинные строки, чтобы не растягивать таблицу */
+#rtable td:nth-child(4) { white-space:normal; min-width:150px; max-width:280px; }
+#rtable td:nth-child(6) { white-space:normal; min-width:150px; max-width:280px; }
+#rtable th.sortable { cursor:pointer; user-select:none; white-space:nowrap; }
+#rtable th.sortable:hover { color:var(--head); }
+#rtable th.sortable.asc::after { content:' ↑'; }
+#rtable th.sortable.desc::after { content:' ↓'; }
+#rtable td.chk { width:34px; text-align:center; padding:.3rem .2rem; }
+#rtable .rlbox { width:19px; height:19px; border:2px solid var(--wood-dk); border-radius:5px; background:#fff;
+  cursor:pointer; font-weight:700; color:var(--leaf-dk); font-size:.9rem; line-height:1.05; padding:0; }
+#rtable .rlbox:hover { background:rgba(233,169,59,.3); }
+#rtable tr.lrn td { opacity:.65; }
+#rtable tr.lrn td.chk { opacity:1; }
+#rtable .rdish { background:none; border:none; padding:0; font:inherit; font-weight:700; color:var(--head);
+  cursor:pointer; text-align:left; }
+#rtable .rdish:hover { text-decoration:underline; }
+#rtable .dcaret { color:var(--ink-2); font-weight:400; }
+#rtable td .gift.ring { cursor:pointer; }
+#rtable td .gift.ring:hover { background:var(--leaf); color:#fff; border-color:var(--leaf-dk); }
+#rtable tr.rdetail > td { white-space:normal; background:var(--paper-2); border-top:2px dashed #d8bd8d; border-bottom:2px dashed #d8bd8d;
+  font-size:.86rem; color:var(--ink); }
+.rfans { margin:.3rem 0 0; color:var(--ink-2); }
+.rfans b { color:var(--ink); }
+@media (max-width:1020px){ .brooms { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:640px){ .brooms { grid-template-columns:1fr; } }

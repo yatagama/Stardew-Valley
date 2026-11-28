@@ -21,7 +21,7 @@ var $ = function(s){ return root.querySelector(s); };
 root.innerHTML =
  '<div class="wrap">' +
   '<header><h1>Интерактивная карта долины</h1>' +
-  '<p>Карта как в самой игре: водите мышью с зажатой кнопкой, крутите колесо для приближения или пользуйтесь кнопками «+», «−» и «во весь экран» в углу карты. Нажимайте на маркеры, чтобы увидеть информацию из вики: кто живёт в доме, часы работы магазинов, рыба в водоёмах и что где собирать.</p></header>' +
+  '<p>Карта как в самой игре: водите мышью с зажатой кнопкой и пользуйтесь кнопками «+», «−» и «во весь экран» в углу карты. Нажимайте на маркеры, чтобы увидеть информацию из вики: кто живёт в доме, часы работы магазинов, рыба в водоёмах и что где собирать.</p></header>' +
   '<div class="map-tools">' +
    '<div class="mtabs" role="tablist" aria-label="Карта">' +
     '<button id="t-valley" aria-pressed="true">Долина Стардью</button>' +
@@ -215,12 +215,6 @@ function zoomAt(cx, cy, f){
 $('#zin').addEventListener('click', function(){ var r = stage.getBoundingClientRect(); zoomAt(r.width/2, r.height/2, 1.3); });
 $('#zout').addEventListener('click', function(){ var r = stage.getBoundingClientRect(); zoomAt(r.width/2, r.height/2, 1/1.3); });
 $('#zfit').addEventListener('click', fit);
-/* зум колесом мыши — фокус в позиции курсора */
-stage.addEventListener('wheel', function(e){
-  e.preventDefault();
-  var r = stage.getBoundingClientRect();
-  zoomAt(e.clientX - r.left, e.clientY - r.top, e.deltaY < 0 ? 1.18 : 1 / 1.18);
-}, {passive: false});
 
 /* --- fullscreen --- */
 function isFs(){
